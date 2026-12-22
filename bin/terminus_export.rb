@@ -64,10 +64,19 @@ configuration = {
 }
 
 # Terminus wraps the full view the way its own recipe importer does: shared markup first,
-# then the view inside the screen element. Its sanitizer drops data: image urls, so the
-# embedded calendar icon is left out there.
+# then the view inside the screen element. Its sanitizer strips data: image urls, so the
+# embedded calendar icon becomes an inline svg there, drawn with the shapes and
+# attributes the sanitizer keeps (stroke, fill, and size through the style attribute).
+ICON = <<~SVG
+  <svg class="image image-stroke" style="width: 24px; height: 24px">
+    <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M3 10h18" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+    <path d="M8 3v4M16 3v4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+    <rect x="7" y="14" width="3" height="3" fill="#000" stroke="none"/>
+  </svg>
+SVG
 view = File.read(File.join(src, "full.liquid"))
-          .gsub(%r{^\s*<img class="image image-stroke" src="\{\{ calendar_icon \}\}">\n}, "")
+          .sub(%r{^\s*<img class="image image-stroke" src="\{\{ calendar_icon \}\}">\n}) { "\n#{ICON}\n" }
           .gsub("trmnl.plugin_settings.instance_name", "extension.label")
 template = [
   File.read(File.join(src, "shared.liquid")),

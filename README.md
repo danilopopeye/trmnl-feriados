@@ -39,7 +39,7 @@ bin/package      # os dois zips abaixo, depois do lint
 `bin/package` grava na raiz:
 
 - `trmnl-feriados.zip` — os arquivos de `src/` soltos na raiz, o formato que o `trmnlp push` sobe e o trmnl.com importa;
-- `trmnl-feriados-terminus.zip` — `configuration.yml` + `template.html.liquid`, o formato que o [Terminus](https://github.com/usetrmnl/terminus) (o BYOS oficial em Ruby) importa. Lá o plugin é um template único, os campos vêm em `extension.values` e as respostas do poll em `source_1`, `source_2`...; o `shared.liquid` detecta `extension` e serve os dois mundos. O sanitizer do Terminus remove urls `data:`, então o ícone do calendário não aparece lá.
+- `trmnl-feriados-terminus.zip` — `configuration.yml` + `template.html.liquid`, o formato que o [Terminus](https://github.com/usetrmnl/terminus) (o BYOS oficial em Ruby) importa. Lá o plugin é um template único, os campos vêm em `extension.values` e as respostas do poll em `source_1`, `source_2`...; o `shared.liquid` detecta `extension` e serve os dois mundos. O sanitizer do Terminus remove urls `data:`, então lá o ícone do calendário vira um `<svg>` inline.
 
 Os testes e os snapshots rodam na imagem `trmnl/trmnlp`, que já tem tudo:
 
