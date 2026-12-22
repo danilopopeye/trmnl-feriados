@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#
+# Packages src/ the way `trmnlp push` does: every file in src/ at the root of
+# the zip, by basename. That is the archive TRMNL exports and BYOS imports.
+# Lints first, so a plugin that breaks the rules never gets packaged.
+#
+# Usage: bin/package [name]   (default name: trmnl-feriados)
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+NAME="${1:-trmnl-feriados}"
+ZIP="$PWD/$NAME.zip"
+
+TRMNLP_NO_UPDATE_NOTIFIER=1 trmnlp lint --quiet
+
+rm -f "$ZIP"
+(cd src && zip --quiet --no-dir-entries -X "$ZIP" -- *)
+
+echo "Wrote $ZIP"
+unzip -l "$ZIP"

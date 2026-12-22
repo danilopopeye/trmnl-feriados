@@ -30,9 +30,10 @@ O que o Liquid cuida para você:
 ## Desenvolvimento
 
 ```sh
-trmnlp serve   # preview em http://localhost:4567 (valores locais em .trmnlp.yml)
-trmnlp lint    # regras do design system
-trmnlp test    # specs em tests/ (precisa de Firefox + libfaketime, ou a imagem Docker)
+trmnlp serve     # preview em http://localhost:4567 (valores locais em .trmnlp.yml)
+trmnlp lint      # regras do design system
+trmnlp test      # specs em tests/ (precisa de Firefox + libfaketime, ou a imagem Docker)
+bin/package      # zip de src/ no formato que o TRMNL exporta e o BYOS importa
 ```
 
 Os testes e os snapshots rodam na imagem `trmnl/trmnlp`, que já tem tudo:
