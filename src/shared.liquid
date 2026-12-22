@@ -83,8 +83,11 @@
 {%- endif -%}
 
 {%- assign has_next = false -%}
-{%- comment -%} New Year's Day, the holiday that follows the last one of every year {%- endcomment -%}
-{%- assign nye_date_iso = today | slice: 0, 4 | plus: 1 | append: '-01-01' -%}
+{%- comment -%}
+  New Year's Day, the holiday that follows the last one of every year. A number is turned into
+  text through capture: the append filter of Terminus (the Ruby BYOS) only takes a string target.
+{%- endcomment -%}
+{%- capture nye_date_iso -%}{{ today | slice: 0, 4 | plus: 1 }}-01-01{%- endcapture -%}
 {%- assign item_count = all | size -%}
 {%- if item_count > 0 and all.first -%}
   {%- assign all = all | compact: 'date' -%}
@@ -163,7 +166,7 @@
     {%- assign next_count_value = '1 dia' -%}
   {%- else -%}
     {%- assign next_count_caption = 'Faltam' -%}
-    {%- assign next_count_value = next_days | append: ' dias' -%}
+    {%- capture next_count_value -%}{{ next_days }} dias{%- endcapture -%}
   {%- endif -%}
 
   {%- comment -%}
