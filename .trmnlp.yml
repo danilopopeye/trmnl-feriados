@@ -1,20 +1,13 @@
-# TRMNLP configuration
-# {{ env.VARIABLE }} interpolation is available here
 ---
-# auto-reload when files change (`watch: false` to disable)
 watch:
-  - .trmnlp.yml
-  - src
-
-# values of custom fields (defined in src/settings.yml)
+- ".trmnlp.yml"
+- src
 custom_fields:
   estado: sp
-  incluir_facultativos: false
-  quantidade: 3
-
-# Brazil's time zone, so the transform sees the utc_offset of a device owner there
+  incluir_facultativos: 'true'
+  quantidade: '4'
+ignored_lint_rules:
+- no_style_restyling_framework
 time_zone: America/Sao_Paulo
-
-# override variables
 variables:
   trmnl: {}

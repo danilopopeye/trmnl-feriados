@@ -2,29 +2,30 @@
 <div class="layout layout--col gap--medium">
   <div class="grid gap--medium">
     <div class="col--span-4">
-      <div class="outline flex flex--col">
-        <div class="bg--black py--1 w--full text--center">
-          <span class="label label--small text--white text--bold">{{ next_month_upper }}</span>
-        </div>
-        <div class="flex flex--col flex--center gap--small py--1">
-          <span class="value value--xlarge" data-fit-value="true">{{ next_day }}</span>
-          <span class="label text--bold text--center">{{ next_weekday }}</span>
+      <div class="bg--black p--1 flex flex--col">
+        <div class="bg--white flex flex--col">
+          <div class="bg--black py--1 w--full text--center">
+            <span class="label label--small text--white text--bold">{{ next_month_upper }}</span>
+          </div>
+          <div class="flex flex--col flex--center gap--small py--1">
+            <span class="value value--xlarge text--bold" data-fit-value="true">{{ next_day }}</span>
+            <span class="label text--bold text--center">{{ next_weekday }}</span>
+          </div>
         </div>
       </div>
     </div>
     <div class="col--span-8 flex flex--col flex--left text--left gap--small">
-      <span class="label label--small">{{ 'Próximo feriado' | upcase }}{% if uf != '' %} · {{ uf }}{% endif %}</span>
+      <span class="label label--small">{{ next_eyebrow | upcase }}</span>
       <span class="title title--large text--bold" data-clamp="2">{{ next_name }}</span>
       <div class="flex flex--row gap--small flex--center-y">
         <span class="title title--small text--bold">{{ next_count_caption | upcase }}</span>
-        <span class="value value--large value--tnums" data-fit-value="true">{{ next_count_value }}</span>
+        <span class="value value--large value--tnums text--bold" data-fit-value="true">{{ next_count_value }}</span>
       </div>
     </div>
   </div>
-  <div class="divider"></div>
+  <div class="bg--black h--[3px]"></div>
   <div class="flex flex--col flex--left text--left gap--medium">
-    {% if upcoming_count > 0 or nye_in_list %}<span class="label label--small">Depois</span>{% endif %}
-    <div class="flex flex--col flex--left text--left gap--medium">
+    <div class="grid grid--cols-2 gap--small">
       {%- assign shown = 0 -%}
       {% for h in sorted %}
         {% if h.date > next_date_iso and shown < quantidade %}
@@ -43,7 +44,7 @@
               {%- assign h_month_index = h.date | date: '%m' | plus: 0 | minus: 1 -%}
               <div class="flex flex--col flex--left">
                 <span class="title title--small text--bold" data-clamp="1">{{ best.name }}</span>
-                <span class="label label--small label--gray 1bit:text--black" data-clamp="1">{{ weekday_short[h_dow] }}, {{ h.date | date: '%d' | plus: 0 }} {{ month_names_short[h_month_index] }} · {{ h_days_label }}{% if best.type == 'Feriado Estadual' %} · Estadual{% elsif best.type == 'Ponto Facultativo' %} · Facultativo{% endif %}</span>
+                <span class="label label--small" data-clamp="1">{{ weekday_short[h_dow] }}, {{ h.date | date: '%d' | plus: 0 }} {{ month_names_short[h_month_index] }} · {{ h_days_label }}</span>
               </div>
               {%- assign shown = shown | plus: 1 -%}
             {% endif %}
@@ -53,7 +54,7 @@
       {% if nye_in_list %}
       <div class="flex flex--col flex--left">
         <span class="title title--small text--bold" data-clamp="1">Ano Novo</span>
-        <span class="label label--small label--gray 1bit:text--black" data-clamp="1">{{ nye_weekday_short }}, {{ nye_day }} {{ nye_month_short }} · {{ nye_days_label }}</span>
+        <span class="label label--small" data-clamp="1">{{ nye_weekday_short }}, {{ nye_day }} {{ nye_month_short }} · {{ nye_days_label }}</span>
       </div>
       {% endif %}
     </div>

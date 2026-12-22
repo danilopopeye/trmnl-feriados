@@ -4,13 +4,13 @@ Plugin privado do [TRMNL](https://trmnl.com) que mostra o próximo feriado brasi
 
 ## Dados
 
-Os feriados vêm da API pública [feriados.niceatc.api.br](https://feriados.niceatc.api.br) (sem chave). O plugin faz um único poll por atualização, do ano corrente, e toda a lógica roda em Liquid puro nos templates: sem `transform.*`, sem código no servidor, então funciona no [BYOS](https://docs.trmnl.com/go/diy/byos).
+Os feriados vêm da API pública [feriados.niceatc.api.br](https://feriados.niceatc.api.br) (sem chave). O plugin polla o ano corrente e o seguinte (uma URL por linha, que o TRMNL entrega como `IDX_0` e `IDX_1`) e toda a lógica roda em Liquid puro nos templates: sem `transform.*`, sem código no servidor, então funciona no [BYOS](https://docs.trmnl.com/go/diy/byos). Um servidor que só polla a primeira linha também funciona: a resposta chega como `data` e o markup aceita os dois formatos.
 
 O que o Liquid cuida para você:
 
 - ordena a lista (a API não ordena) e mostra cada data uma única vez, como o tipo mais forte (nacional > estadual > facultativo), porque a API repete datas (ex.: o RJ lista o Carnaval como feriado estadual e como ponto facultativo);
 - calcula "hoje" no fuso do dono do dispositivo e exibe a contagem em dias;
-- depois do último feriado do ano (Natal), mostra o Ano Novo (01/01) como próximo e, se houver espaço, como item da lista, cobrindo a virada de ano enquanto o poll ainda traz o ano antigo;
+- quando o ano seguinte ainda não foi polado (ou a API falhou pra ele), mostra o Ano Novo (01/01) como próximo e, se houver espaço, como item da lista;
 - se a API falhar, exibe um aviso em vez de quebrar.
 
 ## Campos do plugin
@@ -19,13 +19,13 @@ O que o Liquid cuida para você:
 |---|---|---|---|
 | `estado` | select (27 UFs) | Somente nacionais | Acrescenta os feriados estaduais da UF escolhida |
 | `incluir_facultativos` | boolean | desligado | Inclui pontos facultativos (Carnaval, Corpus Christi, Dia do Servidor Público...) |
-| `quantidade` | number (1 a 6) | 3 | Quantos feriados listar depois do próximo |
+| `quantidade` | number (1 a 4) | 4 | Quantos feriados listar depois do próximo, em duas colunas |
 
 ## Views
 
-- **full** (800x480): tile de calendário (mês, dia, dia da semana) + próximo feriado com contagem + lista dos seguintes.
+- **full** (800x480): estilo próprio (classes `pf-*` num `<style>` do `shared.liquid`, com `no_style_restyling_framework` aceito no `.trmnlp.yml`): tile de calendário com moldura de 4px, próximo feriado com contagem, régua e até 4 feriados seguintes em duas colunas, em peso 900/700 e preto puro para o 1-bit. Calibrado para a tela OG; não escala sozinho para outros modelos.
 - **half_horizontal** e **quadrant**: tile + próximo feriado com contagem.
-- **half_vertical**: tile + próximo feriado + lista dos seguintes.
+- **half_vertical**: tile + próximo feriado + os seguintes em duas colunas (classes do framework).
 
 ## Desenvolvimento
 
@@ -47,7 +47,7 @@ docker run --rm -v "$PWD":/plugin trmnl/trmnlp test --report report
 
 ```
 src/settings.yml      configuração do plugin, polling_url e campos
-src/shared.liquid     lógica compartilhada (ordena, deduplica, calcula dias); não emite output
+src/shared.liquid     lógica compartilhada (ordena, deduplica, calcula dias) e o `<style>` do full view
 src/*.liquid          as quatro views
 tests/                specs (trmnl.render) e fixtures reais da API
 ```

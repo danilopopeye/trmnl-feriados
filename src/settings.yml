@@ -10,9 +10,13 @@ dark_mode: 'no'
 static_data: ''
 polling_verb: get
 framework_version: latest
-# The current year. Past its last holiday the markup shows New Year's Day, which is always next.
+# One URL per line: TRMNL polls each and merges the answers as IDX_0, IDX_1, ... The current
+# year and the next one, so the list carries on after New Year. A server that polls only the
+# first line (some BYOS builds) answers as plain `data`, which the markup accepts too.
 # `estado` is a select whose blank option means national holidays only.
-polling_url: "https://feriados.niceatc.api.br/?ano={{ 'now' | date: '%Y' }}{% if estado != blank %}&estado={{ estado }}{% endif %}"
+polling_url: |
+  https://feriados.niceatc.api.br/?ano={{ 'now' | date: '%Y' }}{% if estado != blank %}&estado={{ estado }}{% endif %}
+  https://feriados.niceatc.api.br/?ano={{ 'now' | date: '%Y' | plus: 1 }}{% if estado != blank %}&estado={{ estado }}{% endif %}
 polling_headers: ''
 name: Próximo Feriado
 description: Feriados nacionais e estaduais
@@ -60,10 +64,10 @@ custom_fields:
   - keyname: quantidade
     field_type: number
     name: Quantos feriados listar depois do próximo?
-    description: Entre 1 e 6.
+    description: Entre 1 e 4, em duas colunas.
     min: 1
-    max: 6
-    default: 3
+    max: 4
+    default: 4
   - keyname: about
     field_type: author_bio
     name: Sobre o plugin

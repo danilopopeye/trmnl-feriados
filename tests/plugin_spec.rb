@@ -7,12 +7,12 @@ require 'json'
 RSpec.describe 'Próximo Feriado' do
   API = 'https://feriados.niceatc.api.br/'
 
-  # Canned answers from tests/fixtures, picked by the state each polling url asks for.
+  # Canned answers from tests/fixtures, picked by the year and state each polling url asks for.
   # A state without a fixture (the publishable-recipe check draws the first and last UF) gets the national list.
   let(:mocks) { { "#{API}*" => ->(request) { { json: fixture_for(request[:url]) } } } }
 
   # The values of the custom fields in src/settings.yml to test with.
-  let(:custom_fields) { { 'estado' => '', 'incluir_facultativos' => false, 'quantidade' => 3 } }
+  let(:custom_fields) { { 'estado' => '', 'incluir_facultativos' => false, 'quantidade' => 4 } }
 
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'
@@ -28,6 +28,11 @@ RSpec.describe 'Próximo Feriado' do
       expect(screen).to have_text('4 dias')
       expect(screen).to have_text('Ano Novo')
       expect(screen).to have_text('sex, 1 jan · em 11 dias')
+      expect(screen).to have_text('Sexta-Feira Santa')
+      expect(screen).to have_text('sex, 26 mar · em 95 dias')
+      expect(screen).to have_text('Dia de Tiradentes')
+      expect(screen).to have_text('Dia do Trabalho')
+      expect(screen).to have_no_text('Depois')
       expect(screen).to have_no_overflow
       expect(screen).to have_no_problems
     end
@@ -42,13 +47,23 @@ RSpec.describe 'Próximo Feriado' do
       expect(today).to have_text('É feriado')
     end
 
-    it 'shows New Year once the last holiday of the year is past' do
+    it 'carries on across New Year' do
       screen = trmnl.render(view: 'full', now: '2026-12-31T12:00:00Z', custom_fields:, mocks:)
 
       expect(screen).to have_text('Ano Novo')
       expect(screen).to have_text('JANEIRO')
-      expect(screen).to have_text('quinta-feira')
-      expect(screen).to have_no_text('Depois')
+      expect(screen).to have_text('sexta-feira')
+      expect(screen).to have_text('Sexta-Feira Santa')
+    end
+
+    it 'shows New Year even when the next year has not been polled yet' do
+      screen = trmnl.render(view: 'full', now: '2026-12-31T12:00:00Z', custom_fields:,
+                            mocks: { "#{API}*ano=2026*" => ->(request) { { json: fixture_for(request[:url]) } },
+                                     "#{API}*ano=2027*" => { status: 500 } })
+
+      expect(screen).to have_text('Ano Novo')
+      expect(screen).to have_text('Falta')
+      expect(screen).to have_text('amanhã')
     end
 
     it 'adds the state holidays when a state is chosen' do
@@ -82,11 +97,10 @@ RSpec.describe 'Próximo Feriado' do
 
     it 'lists as many as the quantity asks' do
       screen = trmnl.render(view: 'full', now: '2026-10-01T12:00:00Z',
-                            custom_fields: custom_fields.merge('quantidade' => 2), mocks:)
+                            custom_fields: custom_fields.merge('quantidade' => 1), mocks:)
 
       expect(screen).to have_text('Dia de Finados')
-      expect(screen).to have_text('Proclamação da República')
-      expect(screen).to have_no_text('Consciência Negra')
+      expect(screen).to have_no_text('Proclamação da República')
     end
 
     it 'says so when the API fails' do
@@ -111,9 +125,10 @@ RSpec.describe 'Próximo Feriado' do
   end
 
   def fixture_for(url)
+    year = url[/ano=(\d{4})/, 1] || '2026'
     state = url[/estado=([a-z]{2})/i, 1]&.downcase
-    path = File.expand_path("fixtures/#{[state, '2026'].compact.join('-')}.json", __dir__)
-    path = File.expand_path('fixtures/nacionais-2026.json', __dir__) unless File.exist?(path)
+    path = File.expand_path("fixtures/#{[state, year].compact.join('-')}.json", __dir__)
+    path = File.expand_path("fixtures/nacionais-#{year}.json", __dir__) unless File.exist?(path)
     JSON.parse(File.read(path))
   end
 end

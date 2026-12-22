@@ -1,11 +1,12 @@
 {%- comment -%}
-  Logic shared by every view. This file must output nothing.
-  The polling url fetches one year from feriados.niceatc.api.br as
-  {"data": [{date, name, type, description}, ...]}. The list is unsorted and one
-  date may appear under several types (RJ lists Carnaval as both a state holiday
-  and an optional point), so each date is shown once, as its strongest type:
-  national, then state, then optional. Past the last holiday of the year, New
-  Year's Day comes next.
+  Logic shared by every view, plus the style of the full view. The logic outputs nothing.
+  Polling fetches the current and the next year from feriados.niceatc.api.br, one url per
+  line, which TRMNL hands over as IDX_0 and IDX_1, each {"data": [{date, name, type,
+  description}, ...]}. A server that polls only the first line answers as plain `data`.
+  The list is unsorted and one date may appear under several types (RJ lists Carnaval as
+  both a state holiday and an optional point), so each date is shown once, as its
+  strongest type: national, then state, then optional. Past the last holiday of the
+  year, New Year's Day comes next.
 {%- endcomment -%}
 {%- assign values = trmnl.plugin_settings.custom_fields_values -%}
 {%- assign uf = values.estado | default: '' | upcase -%}
@@ -13,29 +14,43 @@
 {%- if values.incluir_facultativos == true or values.incluir_facultativos == 'true' -%}
   {%- assign show_optional = true -%}
 {%- endif -%}
-{%- assign quantidade = values.quantidade | default: 3 | plus: 0 -%}
+{%- assign quantidade = values.quantidade | default: 4 | plus: 0 -%}
 {%- if quantidade < 1 -%}
   {%- assign quantidade = 1 -%}
-{%- elsif quantidade > 6 -%}
-  {%- assign quantidade = 6 -%}
+{%- elsif quantidade > 4 -%}
+  {%- assign quantidade = 4 -%}
 {%- endif -%}
 
 {%- assign weekday_names = 'domingo,segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado' | split: ',' -%}
 {%- assign weekday_short = 'dom,seg,ter,qua,qui,sex,sáb' | split: ',' -%}
 {%- assign month_names = 'janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro' | split: ',' -%}
-{%- assign month_names_short = 'jan,fev,mar,abr,mai,jun,jul,ago,set,out,nov,dez' | split: ',' -%}
+{%- assign month_names_short = 'Jan,Fev,Mar,Abr,Mai,Jun,Jul,Ago,Set,Out,Nov,Dez' | split: ',' -%}
 
 {%- comment -%} today in the device owner's time zone {%- endcomment -%}
 {%- assign offset = trmnl.user.utc_offset | default: 0 -%}
 {%- assign today = trmnl.system.timestamp_utc | plus: offset | date: '%Y-%m-%d' -%}
 {%- assign today_midnight = today | date: '%s' -%}
 
+{%- comment -%} both polled years in one list, or the single answer of a server that polls one url {%- endcomment -%}
+{%- assign all = data -%}
+{%- if IDX_0 -%}
+  {%- assign all = IDX_0.data -%}
+  {%- unless all -%}{%- assign all = IDX_1.data -%}{%- endunless -%}
+  {%- if IDX_1.data -%}
+    {%- if all -%}
+      {%- assign all = all | concat: IDX_1.data -%}
+    {%- else -%}
+      {%- assign all = IDX_1.data -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
 {%- assign has_next = false -%}
 {%- comment -%} New Year's Day, the holiday that follows the last one of every year {%- endcomment -%}
 {%- assign nye_date_iso = today | slice: 0, 4 | plus: 1 | append: '-01-01' -%}
-{%- assign item_count = data | size -%}
-{%- if item_count > 0 and data.first -%}
-  {%- assign all = data | compact: 'date' -%}
+{%- assign item_count = all | size -%}
+{%- if item_count > 0 and all.first -%}
+  {%- assign all = all | compact: 'date' -%}
   {%- assign sorted = all | sort: 'date' -%}
   {%- comment -%} the first date from today on that has a type the user wants {%- endcomment -%}
   {%- assign found = false -%}
@@ -91,6 +106,18 @@
     {%- assign next_scope = 'Nacional' -%}
   {%- endif -%}
   {%- assign next_month_upper = next_month | upcase -%}
+  {%- comment -%} the caption names the holiday's own scope, not the plugin's {%- endcomment -%}
+  {%- if next_type == 'Feriado Estadual' -%}
+    {%- if uf == '' -%}
+      {%- assign next_eyebrow = 'Próximo feriado estadual' -%}
+    {%- else -%}
+      {%- assign next_eyebrow = 'Próximo feriado estadual · ' | append: uf -%}
+    {%- endif -%}
+  {%- elsif next_type == 'Ponto Facultativo' -%}
+    {%- assign next_eyebrow = 'Próximo ponto facultativo' -%}
+  {%- else -%}
+    {%- assign next_eyebrow = 'Próximo feriado nacional' -%}
+  {%- endif -%}
   {%- if next_days <= 0 -%}
     {%- assign next_count_caption = 'Hoje' -%}
     {%- assign next_count_value = 'É feriado' -%}
@@ -132,3 +159,26 @@
     {%- assign nye_month_short = month_names_short[nye_month_index] -%}
   {%- endif -%}
 {%- endif -%}
+
+{%- comment -%}
+  The full view's own style. Classes are prefixed pf- so the framework's element styles
+  stay out of them; sizes are tuned for the OG screen (800x480) with its title bar.
+{%- endcomment -%}
+<style>
+.pf, .pf * { box-sizing: border-box; }
+.pf { height: 100%; display: flex; flex-direction: row; align-items: stretch; gap: 40px; color: #000; font-family: var(--framework-typeface, "Inter Variable"), Inter, system-ui, sans-serif; font-weight: 700; }
+.pf-card { width: 280px; flex: none; border: 4px solid #000; display: flex; flex-direction: column; }
+.pf-card-month { background: #000; color: #fff; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.pf-card-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.pf-card-day { font-size: 10rem; font-weight: 900; line-height: .9; letter-spacing: -.04em; }
+.pf-card-weekday { font-size: 32px; font-weight: 700; line-height: 1.2; }
+.pf-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.pf-eyebrow { font-size: 16px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.pf-name { font-size: 44px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+.pf-label { font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pf-count { font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: -.04em; white-space: nowrap; }
+.pf-rule { height: 3px; background: #000; margin: 8px 0 12px; }
+.pf-next-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+.pf-next-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.pf-next-meta { font-size: 17px; font-weight: 700; line-height: 1.3; }
+</style>
