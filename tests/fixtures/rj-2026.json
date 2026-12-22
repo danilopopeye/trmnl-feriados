@@ -1,0 +1,152 @@
+[
+  {
+    "date": "2026-01-01",
+    "description": "O Ano-Novo ou Réveillon é um evento que acontece quando uma cultura celebra o fim de um ano e o começo do próximo. A celebração do evento é também chamada Réveillon, termo oriundo do verbo francês réveiller, que em português significa DESPERTAR",
+    "name": "Ano Novo",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-02-17",
+    "description": "Carnaval NÃO é um feriado oficial, é Ponto Facultativo, ou seja, cabe às empresas e orgão públicos decidirem se trabalharão ou não.",
+    "name": "Carnaval",
+    "type": "Ponto Facultativo"
+  },
+  {
+    "date": "2026-02-16",
+    "description": "Ponto Facultativo, ou seja, cabe às empresas e orgão públicos decidirem se trabalharão ou não.",
+    "name": "Carnaval",
+    "type": "Ponto Facultativo"
+  },
+  {
+    "date": "2026-02-18",
+    "description": "Ponto Facultativo até às 14h.",
+    "name": "Carnaval",
+    "type": "Ponto Facultativo"
+  },
+  {
+    "date": "2026-06-04",
+    "description": "Ponto Facultativo no País, mas Feriado Municipal em algumas cidades.. Corpus Christi, expressão latina que significa Corpo de Cristo, é uma festa Cristã realizada na quinta-feira seguinte ao domingo da Santíssima Trindade.",
+    "name": "Corpus Christi",
+    "type": "Ponto Facultativo"
+  },
+  {
+    "date": "2026-11-20",
+    "description": "Dia Nacional de Zumbi ou Dia da Consciência Negra é Feriado Nacional, conforme Lei 14.759/2023",
+    "name": "Consciência Negra",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-04-01",
+    "description": "Dia da mentira, dia das petas, dia dos tolos ou dia dos bobos.",
+    "name": "Dia da Mentira",
+    "type": "Data Comemorativa"
+  },
+  {
+    "date": "2026-05-10",
+    "description": "O Dia das Mães teve a sua origem no princípio do século XX, quando uma jovem norte-americana, Anna Jarvis, perdeu sua mãe e entrou em completa depressão. Preocupadas com aquele sofrimento, algumas amigas tiveram a ideia de criar uma data para comemorar o dia das mães.",
+    "name": "Dia das Mães",
+    "type": "Data Comemorativa"
+  },
+  {
+    "date": "2026-11-02",
+    "description": "O Dia de Finados ou Dia dos Fiéis Defuntos, (conhecido ainda como Dia dos Mortos no México), é celebrado pela Igreja Católica no dia 2 de novembro e é Feriado Nacional.",
+    "name": "Dia de Finados",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-10-12",
+    "description": "Nossa Senhora da Conceição Aparecida é a padroeira do Brasil. Sua festa é celebrada em 12 de outubro, um feriado nacional desde que o Papa João Paulo II consagrou a Basílica em 1980.",
+    "name": "Nossa Senhora Aparecida",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-04-21",
+    "description": "Joaquim José da Silva Xavier, o Tiradentes foi um dentista, tropeiro, minerador, comerciante, militar e ativista político. É reconhecido como mártir da Inconfidência Mineira e herói nacional. O dia de sua execução, 21 de abril, é feriado nacional.",
+    "name": "Dia de Tiradentes",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-10-17",
+    "description": "Comemoração do dia do comércio. Em algumas cidades do Brasil o comércio poderá fechar, dependendo de acordos entre os sindicatos e patrões.",
+    "name": "Dia do Comércio",
+    "type": "Data Comemorativa"
+  },
+  {
+    "date": "2026-10-15",
+    "description": "FERIADO ESCOLAR - No dia 15 de outubro de 1827 (dia consagrado à educadora Santa Teresa de Ávila), o Imperador do Brasil, Pedro I,  baixou um Decreto Imperial que criou o Ensino Elementar no Brasil. Pelo decreto, \"todas as cidades, vilas e lugarejos teriam suas escolas de primeiras letras\"",
+    "name": "Dia do Professor",
+    "type": "Ponto Facultativo"
+  },
+  {
+    "date": "2026-10-28",
+    "description": "O dia do servidor público é feriado apenas para funcionários públicos.",
+    "name": "Dia do Servidor Público",
+    "type": "Ponto Facultativo"
+  },
+  {
+    "date": "2026-05-01",
+    "description": "O Dia do Trabalhador ou Dia Internacional dos Trabalhadores é celebrado anualmente no dia 1º de Maio em numerosos países do mundo, sendo feriado no Brasil, em Portugal e em outros países.",
+    "name": "Dia do Trabalho",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-06-12",
+    "description": "O Dia dos Namorados ou Dia de São Valentim é uma data comemorativa na qual se celebra a união amorosa entre casais sendo comum a troca de cartões e presentes.",
+    "name": "Dia dos Namorados",
+    "type": "Data Comemorativa"
+  },
+  {
+    "date": "2026-08-09",
+    "description": "Em 1909, nos Estados Unidos, Sonora Luise resolveu criar um dia dedicado aos pais, motivada pela admiração que sentia pelo seu pai, William Jackson Smart. O interesse pela data difundiu-se da cidade de Spokane para todo o Estado de Washington e para o Mundo.",
+    "name": "Dia dos Pais",
+    "type": "Data Comemorativa"
+  },
+  {
+    "date": "2026-09-07",
+    "description": "O Dia da Indepência do Brasil, oficialmente a data comemorada é a de 7 de setembro de 1822, em que ocorreu o chamado \"Grito do Ipiranga\".",
+    "name": "Independência do Brasil",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-11-15",
+    "description": "A Proclamação da República foi um levante político-militar ocorrido em 15 de novembro de 1889 que instaurou a forma Republicana Federativa Presidencialista de governo no Brasil, derrubando a Monarquia e, por conseguinte, o imperador dom Pedro II.",
+    "name": "Proclamação da República",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-12-25",
+    "description": "O Natal é comemorado anualmente em 25 de Dezembro. Originalmente destinado a celebrar o nascimento anual do Deus Sol no solstício de inverno, foi adaptado pela Igreja Católica no 3o século d.C., para permitir a conversão dos povos pagãos sob o domínio do Império Romano, passando a comemorar o nascimento de Jesus de Nazaré.",
+    "name": "Natal",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-04-05",
+    "description": "A Páscoa é um evento religioso cristão, normalmente considerado pelas igrejas ligadas a esta corrente religiosa como a maior e a mais importante festa da Cristandade. Na Páscoa os cristãos celebram a Ressurreição de Jesus Cristo depois da sua morte.",
+    "name": "Páscoa",
+    "type": "Data Comemorativa"
+  },
+  {
+    "date": "2026-04-03",
+    "description": "Também chamada de \"Sexta Feira da Paixão\" é a sexta-feira que ocorre antes do domingo de Páscoa, e é o dia que os cristãos lembram da crucificação de Cristo.",
+    "name": "Sexta-Feira Santa",
+    "type": "Feriado Nacional"
+  },
+  {
+    "date": "2026-02-17",
+    "description": "",
+    "name": "Carnaval",
+    "type": "Feriado Estadual"
+  },
+  {
+    "date": "2026-11-20",
+    "description": "",
+    "name": "Dia da Consciência Negra",
+    "type": "Feriado Estadual"
+  },
+  {
+    "date": "2026-10-19",
+    "description": "",
+    "name": "Dia do Comerciário",
+    "type": "Data Comemorativa"
+  }
+]

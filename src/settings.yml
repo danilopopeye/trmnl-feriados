@@ -1,0 +1,72 @@
+#
+# Changes to this file will be overwritten by `trmnlp pull`.
+#
+# Docs: https://help.trmnl.com/en/articles/10542599-importing-and-exporting-private-plugins#h_581fb988f0
+#
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+# The current year. Past its last holiday the markup shows New Year's Day, which is always next.
+# `estado` is a select whose blank option means national holidays only.
+polling_url: "https://feriados.niceatc.api.br/?ano={{ 'now' | date: '%Y' }}{% if estado != blank %}&estado={{ estado }}{% endif %}"
+polling_headers: ''
+name: Próximo Feriado
+description: Feriados nacionais e estaduais
+refresh_interval: 1440
+custom_fields:
+  - keyname: estado
+    field_type: select
+    name: Estado
+    description: Acrescenta os feriados estaduais ao escolher uma UF.
+    optional: true
+    options:
+      - 'Somente nacionais': ''
+      - AC
+      - AL
+      - AP
+      - AM
+      - BA
+      - CE
+      - DF
+      - ES
+      - GO
+      - MA
+      - MT
+      - MS
+      - MG
+      - PA
+      - PB
+      - PR
+      - PE
+      - PI
+      - RJ
+      - RN
+      - RS
+      - RO
+      - RR
+      - SC
+      - SP
+      - SE
+      - TO
+  - keyname: incluir_facultativos
+    field_type: boolean
+    name: Incluir pontos facultativos?
+    description: Carnaval, Corpus Christi, Dia do Servidor Público e afins.
+    default: false
+  - keyname: quantidade
+    field_type: number
+    name: Quantos feriados listar depois do próximo?
+    description: Entre 1 e 6.
+    min: 1
+    max: 6
+    default: 3
+  - keyname: about
+    field_type: author_bio
+    name: Sobre o plugin
+    category: calendar
+    description: Próximos feriados nacionais e estaduais do Brasil, com a contagem de dias que faltam. Dados da API feriados.niceatc.api.br.
+    github_url: https://github.com/danilopopeye/trmnl-feriados

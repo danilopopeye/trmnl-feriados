@@ -1,0 +1,134 @@
+{%- comment -%}
+  Logic shared by every view. This file must output nothing.
+  The polling url fetches one year from feriados.niceatc.api.br as
+  {"data": [{date, name, type, description}, ...]}. The list is unsorted and one
+  date may appear under several types (RJ lists Carnaval as both a state holiday
+  and an optional point), so each date is shown once, as its strongest type:
+  national, then state, then optional. Past the last holiday of the year, New
+  Year's Day comes next.
+{%- endcomment -%}
+{%- assign values = trmnl.plugin_settings.custom_fields_values -%}
+{%- assign uf = values.estado | default: '' | upcase -%}
+{%- assign show_optional = false -%}
+{%- if values.incluir_facultativos == true or values.incluir_facultativos == 'true' -%}
+  {%- assign show_optional = true -%}
+{%- endif -%}
+{%- assign quantidade = values.quantidade | default: 3 | plus: 0 -%}
+{%- if quantidade < 1 -%}
+  {%- assign quantidade = 1 -%}
+{%- elsif quantidade > 6 -%}
+  {%- assign quantidade = 6 -%}
+{%- endif -%}
+
+{%- assign weekday_names = 'domingo,segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado' | split: ',' -%}
+{%- assign weekday_short = 'dom,seg,ter,qua,qui,sex,sáb' | split: ',' -%}
+{%- assign month_names = 'janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro' | split: ',' -%}
+{%- assign month_names_short = 'jan,fev,mar,abr,mai,jun,jul,ago,set,out,nov,dez' | split: ',' -%}
+
+{%- comment -%} today in the device owner's time zone {%- endcomment -%}
+{%- assign offset = trmnl.user.utc_offset | default: 0 -%}
+{%- assign today = trmnl.system.timestamp_utc | plus: offset | date: '%Y-%m-%d' -%}
+{%- assign today_midnight = today | date: '%s' -%}
+
+{%- assign has_next = false -%}
+{%- comment -%} New Year's Day, the holiday that follows the last one of every year {%- endcomment -%}
+{%- assign nye_date_iso = today | slice: 0, 4 | plus: 1 | append: '-01-01' -%}
+{%- assign item_count = data | size -%}
+{%- if item_count > 0 and data.first -%}
+  {%- assign all = data | compact: 'date' -%}
+  {%- assign sorted = all | sort: 'date' -%}
+  {%- comment -%} the first date from today on that has a type the user wants {%- endcomment -%}
+  {%- assign found = false -%}
+  {%- capture next_date_iso -%}
+    {%- for h in sorted -%}
+      {%- unless found -%}
+        {%- if h.date >= today -%}
+          {%- assign best = all | where: 'date', h.date | where: 'type', 'Feriado Nacional' | first -%}
+          {%- unless best -%}{%- assign best = all | where: 'date', h.date | where: 'type', 'Feriado Estadual' | first -%}{%- endunless -%}
+          {%- unless best -%}{%- assign best = all | where: 'date', h.date | where: 'type', 'Ponto Facultativo' | first -%}{%- endunless -%}
+          {%- if best -%}
+            {%- if best.type != 'Ponto Facultativo' or show_optional -%}{{ h.date }}{%- assign found = true -%}{%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if next_date_iso == '' -%}
+    {%- comment -%} past the last holiday of the year {%- endcomment -%}
+    {%- assign next_date_iso = nye_date_iso -%}
+    {%- assign next_name = 'Ano Novo' -%}
+    {%- assign next_type = 'Feriado Nacional' -%}
+  {%- else -%}
+    {%- assign next = all | where: 'date', next_date_iso | where: 'type', 'Feriado Nacional' | first -%}
+    {%- unless next -%}{%- assign next = all | where: 'date', next_date_iso | where: 'type', 'Feriado Estadual' | first -%}{%- endunless -%}
+    {%- unless next -%}{%- assign next = all | where: 'date', next_date_iso | where: 'type', 'Ponto Facultativo' | first -%}{%- endunless -%}
+    {%- assign next_name = next.name -%}
+    {%- assign next_type = next.type -%}
+  {%- endif -%}
+  {%- assign has_next = true -%}
+
+  {%- assign next_epoch = next_date_iso | date: '%s' -%}
+  {%- assign next_days = next_epoch | minus: today_midnight | divided_by: 86400 -%}
+  {%- if next_days <= 0 -%}
+    {%- assign next_days_value = 'Hoje' -%}
+  {%- elsif next_days == 1 -%}
+    {%- assign next_days_value = 'Amanhã' -%}
+  {%- else -%}
+    {%- assign next_days_value = next_days -%}
+  {%- endif -%}
+  {%- assign dow = next_date_iso | date: '%w' | plus: 0 -%}
+  {%- assign next_weekday = weekday_names[dow] -%}
+  {%- assign next_weekday_short = weekday_short[dow] -%}
+  {%- assign next_day = next_date_iso | date: '%d' | plus: 0 -%}
+  {%- assign month_index = next_date_iso | date: '%m' | plus: 0 | minus: 1 -%}
+  {%- assign next_month = month_names[month_index] -%}
+  {%- assign next_date_br = next_date_iso | date: '%d/%m' -%}
+  {%- if next_type == 'Feriado Estadual' -%}
+    {%- assign next_scope = 'Estadual' -%}
+  {%- elsif next_type == 'Ponto Facultativo' -%}
+    {%- assign next_scope = 'Facultativo' -%}
+  {%- else -%}
+    {%- assign next_scope = 'Nacional' -%}
+  {%- endif -%}
+  {%- assign next_month_upper = next_month | upcase -%}
+  {%- if next_days <= 0 -%}
+    {%- assign next_count_caption = 'Hoje' -%}
+    {%- assign next_count_value = 'É feriado' -%}
+  {%- elsif next_days == 1 -%}
+    {%- assign next_count_caption = 'Falta' -%}
+    {%- assign next_count_value = '1 dia' -%}
+  {%- else -%}
+    {%- assign next_count_caption = 'Faltam' -%}
+    {%- assign next_count_value = next_days | append: ' dias' -%}
+  {%- endif -%}
+
+  {%- comment -%}
+    How many holidays after the next one the list shows. Fewer than asked for means the
+    year ran out, so New Year's Day follows. The view loops repeat this logic to render.
+  {%- endcomment -%}
+  {%- assign counted = 0 -%}
+  {%- capture upcoming_marks -%}
+    {%- for h in sorted -%}
+      {%- if h.date > next_date_iso and counted < quantidade -%}
+        {%- assign best = all | where: 'date', h.date | where: 'type', 'Feriado Nacional' | first -%}
+        {%- unless best -%}{%- assign best = all | where: 'date', h.date | where: 'type', 'Feriado Estadual' | first -%}{%- endunless -%}
+        {%- unless best -%}{%- assign best = all | where: 'date', h.date | where: 'type', 'Ponto Facultativo' | first -%}{%- endunless -%}
+        {%- if best and h.type == best.type -%}
+          {%- if best.type != 'Ponto Facultativo' or show_optional -%}x{%- assign counted = counted | plus: 1 -%}{%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign upcoming_count = upcoming_marks | size -%}
+  {%- assign nye_in_list = false -%}
+  {%- if upcoming_count < quantidade and next_date_iso != nye_date_iso -%}
+    {%- assign nye_in_list = true -%}
+    {%- assign nye_days = nye_date_iso | date: '%s' | minus: today_midnight | divided_by: 86400 -%}
+    {%- assign nye_days_label = 'em ' | append: nye_days | append: ' dias' -%}
+    {%- assign nye_dow = nye_date_iso | date: '%w' | plus: 0 -%}
+    {%- assign nye_month_index = nye_date_iso | date: '%m' | plus: 0 | minus: 1 -%}
+    {%- assign nye_weekday_short = weekday_short[nye_dow] -%}
+    {%- assign nye_day = nye_date_iso | date: '%d' | plus: 0 -%}
+    {%- assign nye_month_short = month_names_short[nye_month_index] -%}
+  {%- endif -%}
+{%- endif -%}

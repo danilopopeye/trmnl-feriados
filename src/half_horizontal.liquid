@@ -1,0 +1,36 @@
+{% if has_next %}
+<div class="layout layout--col layout--center-y">
+  <div class="grid gap--large">
+    <div class="col--span-3">
+      <div class="outline flex flex--col">
+        <div class="bg--black py--1 w--full text--center">
+          <span class="label label--small text--white text--bold">{{ next_month_upper }}</span>
+        </div>
+        <div class="flex flex--col flex--center gap--small py--1">
+          <span class="value value--xlarge" data-fit-value="true">{{ next_day }}</span>
+          <span class="label text--bold text--center">{{ next_weekday }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col--span-9 flex flex--col flex--left text--left gap--small">
+      <span class="label label--small">{{ 'Próximo feriado' | upcase }}{% if uf != '' %} · {{ uf }}{% endif %}</span>
+      <span class="title title--large text--bold" data-clamp="1">{{ next_name }}</span>
+      <div class="flex flex--row gap--small flex--center-y">
+        <span class="title title--small text--bold">{{ next_count_caption | upcase }}</span>
+        <span class="value value--xlarge value--tnums" data-fit-value="true">{{ next_count_value }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="layout layout--col layout--center gap--small">
+  <span class="title">Sem dados de feriados</span>
+  <span class="description">A API não respondeu. Tente de novo mais tarde.</span>
+</div>
+{% endif %}
+
+<div class="title_bar">
+  <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">{% if uf != '' %}Brasil + {{ uf }}{% else %}Brasil{% endif %}</span>
+</div>
