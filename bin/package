@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 #
-# Packages src/ the way `trmnlp push` does: every file in src/ at the root of
-# the zip, by basename. That is the archive TRMNL exports and BYOS imports.
-# Lints first, so a plugin that breaks the rules never gets packaged.
+# Packages the plugin twice, after a lint pass:
+#
+#   trmnl-feriados.zip          the files of src/ at the root of the zip, the archive
+#                               `trmnlp push` uploads and trmnl.com imports
+#   trmnl-feriados-terminus.zip configuration.yml + template.html.liquid, the archive
+#                               Terminus (the Ruby BYOS) imports
 #
 # Usage: bin/package [name]   (default name: trmnl-feriados)
 
@@ -12,11 +15,19 @@ cd "$(dirname "$0")/.."
 
 NAME="${1:-trmnl-feriados}"
 ZIP="$PWD/$NAME.zip"
+TERMINUS_ZIP="$PWD/$NAME-terminus.zip"
 
 TRMNLP_NO_UPDATE_NOTIFIER=1 trmnlp lint --quiet
 
-rm -f "$ZIP"
+rm -f "$ZIP" "$TERMINUS_ZIP"
 (cd src && zip --quiet --no-dir-entries -X "$ZIP" -- *)
 
-echo "Wrote $ZIP"
-unzip -l "$ZIP"
+terminus_dir="$(mktemp -d)"
+trap 'rm -rf "$terminus_dir"' EXIT
+ruby bin/terminus_export.rb "$terminus_dir"
+(cd "$terminus_dir" && zip --quiet --no-dir-entries -X "$TERMINUS_ZIP" -- *)
+
+for archive in "$ZIP" "$TERMINUS_ZIP"; do
+  echo "Wrote $archive"
+  unzip -l "$archive"
+done

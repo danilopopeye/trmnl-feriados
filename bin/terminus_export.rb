@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+# Writes the Terminus (the Ruby BYOS, github.com/usetrmnl/terminus) import format for
+# this plugin into a directory: configuration.yml and template.html.liquid.
+#
+# Terminus keeps one Liquid template and its own configuration keys. In that template
+# the field values live under extension.values and each polled answer arrives as
+# source_1, source_2, ...; src/shared.liquid already branches on `extension` for that.
+#
+# Usage: bin/terminus_export.rb DIR
+
+require "fileutils"
+require "yaml"
+
+dir = ARGV.fetch(0) { abort "usage: bin/terminus_export.rb DIR" }
+root = File.expand_path("..", __dir__)
+src = File.join(root, "src")
+
+settings = YAML.safe_load_file(File.join(src, "settings.yml"))
+fields = Array(settings["custom_fields"]).reject { |field| field["field_type"] == "author_bio" }
+
+minutes = settings["refresh_interval"].to_i
+interval, unit =
+  if minutes >= 1440 then [minutes / 1440, "day"]
+  elsif minutes >= 60 then [minutes / 60, "hour"]
+  else [minutes, "minute"]
+  end
+
+# Terminus renders the poll template with extension.values, not with bare field names.
+poll_template = settings["polling_url"].to_s.gsub(
+  "{% if estado != blank %}&estado={{ estado }}{% endif %}",
+  "{% if extension.values.estado != blank %}&estado={{ extension.values.estado }}{% endif %}"
+)
+
+configuration = {
+  "version" => "1.0.0",
+  "name" => "proximo-feriado",
+  "label" => settings["name"],
+  "description" => settings["description"],
+  "mode" => "light",
+  "kind" => "poll",
+  "tags" => [],
+  "static_body" => nil,
+  "fields" => fields,
+  "data" => {},
+  "interval" => interval,
+  "unit" => unit,
+  "days" => [],
+  "last_day_of_month" => false,
+  "start_at" => "2026-01-01T12:00:00+00:00",
+  "exchanges" => [{ "headers" => {}, "verb" => "get", "template" => poll_template, "body" => {} }]
+}
+
+# Terminus wraps the full view the way its own recipe importer does: shared markup first,
+# then the view inside the screen element. Its sanitizer drops data: image urls, so the
+# embedded calendar icon is left out there.
+view = File.read(File.join(src, "full.liquid"))
+          .gsub(%r{^\s*<img class="image image-stroke" src="\{\{ calendar_icon \}\}">\n}, "")
+          .gsub("trmnl.plugin_settings.instance_name", "extension.label")
+template = [
+  File.read(File.join(src, "shared.liquid")),
+  "<div class=\"{{ extension.css_classes }}\">\n  <div class=\"view view--full\">\n",
+  view,
+  "  </div>\n</div>"
+].join("\n\n")
+
+FileUtils.mkdir_p(dir)
+File.write(File.join(dir, "configuration.yml"), YAML.dump(configuration))
+File.write(File.join(dir, "template.html.liquid"), template)

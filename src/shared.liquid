@@ -10,7 +10,15 @@
 {%- endcomment -%}
 {%- comment -%} the title bar icon, a calendar with a marked day, embedded so the device needs no network {%- endcomment -%}
 {%- assign calendar_icon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMTgiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHBhdGggZD0iTTMgMTBoMTgiLz48cGF0aCBkPSJNOCAzdjRNMTYgM3Y0Ii8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIGZpbGw9IiMwMDAiIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==' -%}
-{%- assign values = trmnl.plugin_settings.custom_fields_values -%}
+{%- if extension -%}
+  {%- comment -%}
+    Terminus (the Ruby BYOS) renders one template with its own context: the field values
+    live under extension.values and each polled answer arrives as source_1, source_2, ...
+  {%- endcomment -%}
+  {%- assign values = extension.values -%}
+{%- else -%}
+  {%- assign values = trmnl.plugin_settings.custom_fields_values -%}
+{%- endif -%}
 {%- assign uf = values.estado | default: '' | upcase -%}
 {%- assign show_optional = false -%}
 {%- if values.incluir_facultativos == true or values.incluir_facultativos == 'true' -%}
@@ -29,9 +37,13 @@
 {%- assign month_names = 'janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro' | split: ',' -%}
 {%- assign month_names_short = 'Jan,Fev,Mar,Abr,Mai,Jun,Jul,Ago,Set,Out,Nov,Dez' | split: ',' -%}
 
-{%- comment -%} today in the device owner's time zone {%- endcomment -%}
-{%- assign offset = trmnl.user.utc_offset | default: 0 -%}
-{%- assign today = trmnl.system.timestamp_utc | plus: offset | date: '%Y-%m-%d' -%}
+{%- comment -%} today in the device owner's time zone (Terminus has no time zone, so the server's clock) {%- endcomment -%}
+{%- if extension -%}
+  {%- assign today = 'now' | date: '%Y-%m-%d' -%}
+{%- else -%}
+  {%- assign offset = trmnl.user.utc_offset | default: 0 -%}
+  {%- assign today = trmnl.system.timestamp_utc | plus: offset | date: '%Y-%m-%d' -%}
+{%- endif -%}
 {%- assign today_midnight = today | date: '%s' -%}
 {%- assign today_dow = today | date: '%w' | plus: 0 -%}
 {%- assign today_day = today | date: '%d' | plus: 0 -%}
@@ -42,15 +54,26 @@
 {%- assign today_label = today_weekday | append: ', ' | append: today_day | append: ' ' | append: today_month | append: ' ' | append: today_year -%}
 
 {%- comment -%} both polled years in one list, or the single answer of a server that polls one url {%- endcomment -%}
-{%- assign all = data -%}
-{%- if IDX_0 -%}
-  {%- assign all = IDX_0.data -%}
-  {%- unless all -%}{%- assign all = IDX_1.data -%}{%- endunless -%}
-  {%- if IDX_1.data -%}
+{%- if extension -%}
+  {%- assign all = source_1 -%}
+  {%- if source_2 -%}
     {%- if all -%}
-      {%- assign all = all | concat: IDX_1.data -%}
+      {%- assign all = all | concat: source_2 -%}
     {%- else -%}
-      {%- assign all = IDX_1.data -%}
+      {%- assign all = source_2 -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign all = data -%}
+  {%- if IDX_0 -%}
+    {%- assign all = IDX_0.data -%}
+    {%- unless all -%}{%- assign all = IDX_1.data -%}{%- endunless -%}
+    {%- if IDX_1.data -%}
+      {%- if all -%}
+        {%- assign all = all | concat: IDX_1.data -%}
+      {%- else -%}
+        {%- assign all = IDX_1.data -%}
+      {%- endif -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}

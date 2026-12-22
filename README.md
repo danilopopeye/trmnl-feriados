@@ -33,8 +33,13 @@ O que o Liquid cuida para você:
 trmnlp serve     # preview em http://localhost:4567 (valores locais em .trmnlp.yml)
 trmnlp lint      # regras do design system
 trmnlp test      # specs em tests/ (precisa de Firefox + libfaketime, ou a imagem Docker)
-bin/package      # zip de src/ no formato que o TRMNL exporta e o BYOS importa
+bin/package      # os dois zips abaixo, depois do lint
 ```
+
+`bin/package` grava na raiz:
+
+- `trmnl-feriados.zip` — os arquivos de `src/` soltos na raiz, o formato que o `trmnlp push` sobe e o trmnl.com importa;
+- `trmnl-feriados-terminus.zip` — `configuration.yml` + `template.html.liquid`, o formato que o [Terminus](https://github.com/usetrmnl/terminus) (o BYOS oficial em Ruby) importa. Lá o plugin é um template único, os campos vêm em `extension.values` e as respostas do poll em `source_1`, `source_2`...; o `shared.liquid` detecta `extension` e serve os dois mundos. O sanitizer do Terminus remove urls `data:`, então o ícone do calendário não aparece lá.
 
 Os testes e os snapshots rodam na imagem `trmnl/trmnlp`, que já tem tudo:
 
