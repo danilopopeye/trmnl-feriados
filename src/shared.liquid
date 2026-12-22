@@ -23,6 +23,7 @@
 
 {%- assign weekday_names = 'domingo,segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado' | split: ',' -%}
 {%- assign weekday_short = 'dom,seg,ter,qua,qui,sex,sáb' | split: ',' -%}
+{%- assign weekday_medium = 'domingo,segunda,terça,quarta,quinta,sexta,sábado' | split: ',' -%}
 {%- assign month_names = 'janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro' | split: ',' -%}
 {%- assign month_names_short = 'Jan,Fev,Mar,Abr,Mai,Jun,Jul,Ago,Set,Out,Nov,Dez' | split: ',' -%}
 
@@ -30,6 +31,13 @@
 {%- assign offset = trmnl.user.utc_offset | default: 0 -%}
 {%- assign today = trmnl.system.timestamp_utc | plus: offset | date: '%Y-%m-%d' -%}
 {%- assign today_midnight = today | date: '%s' -%}
+{%- assign today_dow = today | date: '%w' | plus: 0 -%}
+{%- assign today_day = today | date: '%d' | plus: 0 -%}
+{%- assign today_month_index = today | date: '%m' | plus: 0 | minus: 1 -%}
+{%- assign today_weekday = weekday_medium[today_dow] -%}
+{%- assign today_month = month_names[today_month_index] -%}
+{%- assign today_year = today | slice: 0, 4 -%}
+{%- assign today_label = today_weekday | append: ', ' | append: today_day | append: ' ' | append: today_month | append: ' ' | append: today_year -%}
 
 {%- comment -%} both polled years in one list, or the single answer of a server that polls one url {%- endcomment -%}
 {%- assign all = data -%}
