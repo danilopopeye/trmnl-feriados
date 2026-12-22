@@ -32,6 +32,18 @@ poll_template = settings["polling_url"].to_s.gsub(
   "{% if extension.values.estado != blank %}&estado={{ extension.values.estado }}{% endif %}"
 )
 
+# Terminus reads each field value from data.values, falling back to the field default, so
+# the archive carries the values the plugin is developed with (from .trmnlp.yml) and the
+# defaults for the rest.
+values = begin
+  YAML.safe_load_file(File.join(root, ".trmnlp.yml")).fetch("custom_fields", {})
+rescue Errno::ENOENT
+  {}
+end
+field_values = fields.to_h { |field| [field["keyname"], field["default"]] }
+               .merge(values.transform_keys(&:to_s))
+               .transform_values { |value| value.nil? ? "" : value }
+
 configuration = {
   "version" => "1.0.0",
   "name" => "proximo-feriado",
@@ -42,7 +54,7 @@ configuration = {
   "tags" => [],
   "static_body" => nil,
   "fields" => fields,
-  "data" => {},
+  "data" => { "values" => field_values },
   "interval" => interval,
   "unit" => unit,
   "days" => [],
