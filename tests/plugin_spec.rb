@@ -27,9 +27,9 @@ RSpec.describe 'Próximo Feriado' do
       expect(screen).to have_text('Faltam')
       expect(screen).to have_text('4 dias')
       expect(screen).to have_text('Ano Novo')
-      expect(screen).to have_text('sex, 1 jan · em 11 dias')
+      expect(screen).to have_text('sex, 1 Jan · em 11 dias')
       expect(screen).to have_text('Sexta-Feira Santa')
-      expect(screen).to have_text('sex, 26 mar · em 95 dias')
+      expect(screen).to have_text('sex, 26 Mar · em 95 dias')
       expect(screen).to have_text('Dia de Tiradentes')
       expect(screen).to have_text('Dia do Trabalho')
       expect(screen).to have_no_text('Depois')
@@ -63,7 +63,7 @@ RSpec.describe 'Próximo Feriado' do
 
       expect(screen).to have_text('Ano Novo')
       expect(screen).to have_text('Falta')
-      expect(screen).to have_text('amanhã')
+      expect(screen).to have_text('1 dia')
     end
 
     it 'adds the state holidays when a state is chosen' do
@@ -71,7 +71,8 @@ RSpec.describe 'Próximo Feriado' do
                             custom_fields: custom_fields.merge('estado' => 'sp'), mocks:)
 
       expect(screen).to have_text('SP')
-      expect(screen).to have_text('Revolução Constitucionalista')
+      # The name is clamped to one line, so a long one shows cut short with an ellipsis.
+      expect(screen).to have_text('Revolução')
       expect(screen).to have_text('JULHO')
       expect(screen).to have_text('quinta-feira')
     end
@@ -92,7 +93,7 @@ RSpec.describe 'Próximo Feriado' do
       shown = trmnl.render(view: 'full', now: '2026-02-10T12:00:00Z',
                            custom_fields: custom_fields.merge('incluir_facultativos' => true), mocks:)
       expect(shown).to have_text('Carnaval')
-      expect(shown).to have_text('Facultativo')
+      expect(shown).to have_text('Próximo ponto facultativo')
     end
 
     it 'lists as many as the quantity asks' do

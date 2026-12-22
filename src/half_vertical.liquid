@@ -1,7 +1,7 @@
 {% if has_next %}
 <div class="layout layout--col gap--medium">
-  <div class="grid gap--medium">
-    <div class="col--span-4">
+  <div class="grid gap--medium pf-top">
+    <div class="col--span-4 pf-cell">
       <div class="bg--black p--1 flex flex--col">
         <div class="bg--white flex flex--col">
           <div class="bg--black py--1 w--full text--center">
@@ -14,9 +14,9 @@
         </div>
       </div>
     </div>
-    <div class="col--span-8 flex flex--col flex--left text--left gap--small">
+    <div class="col--span-8 flex flex--col flex--left text--left gap--small pf-cell">
       <span class="title title--large text--bold" data-clamp="2">{{ next_name }}</span>
-      <div class="flex flex--row gap--small flex--center-y">
+      <div class="flex flex--row gap--small flex--center-y pf-count-row">
         <span class="title title--small text--bold">{{ next_count_caption | upcase }}</span>
         <span class="value value--large value--tnums text--bold" data-fit-value="true">{{ next_count_value }}</span>
       </div>
@@ -73,7 +73,7 @@
 {% endif %}
 
 <div class="title_bar">
-  <img class="image image-stroke" src="{{ calendar_icon }}">
+  {{ calendar_icon }}
   <span class="title" data-clamp="1">{{ next_eyebrow | default: trmnl.plugin_settings.instance_name }}</span>
   <span class="instance">{{ today_label }}</span>
 </div>

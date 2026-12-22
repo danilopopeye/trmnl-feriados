@@ -57,7 +57,7 @@
 {% endif %}
 
 <div class="title_bar">
-  <img class="image image-stroke" src="{{ calendar_icon }}">
+  {{ calendar_icon }}
   <span class="title" data-clamp="1">{{ next_eyebrow | default: trmnl.plugin_settings.instance_name }}</span>
   <span class="instance">{{ today_label }}</span>
 </div>

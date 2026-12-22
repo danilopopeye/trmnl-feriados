@@ -8,8 +8,12 @@
   strongest type: national, then state, then optional. Past the last holiday of the
   year, New Year's Day comes next.
 {%- endcomment -%}
-{%- comment -%} the title bar icon, a calendar with a marked day, embedded so the device needs no network {%- endcomment -%}
-{%- assign calendar_icon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMTgiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHBhdGggZD0iTTMgMTBoMTgiLz48cGF0aCBkPSJNOCAzdjRNMTYgM3Y0Ii8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIGZpbGw9IiMwMDAiIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==' -%}
+{%- comment -%}
+  The title bar icon, a calendar with a marked day, drawn inline in currentColor so it follows dark mode.
+{%- endcomment -%}
+{%- capture calendar_icon -%}
+<svg class="image" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><rect x="7" y="14" width="3" height="3" fill="currentColor" stroke="none"/></svg>
+{%- endcapture -%}
 {%- if extension -%}
   {%- comment -%}
     Terminus (the Ruby BYOS) renders one template with its own context: the field values
@@ -199,9 +203,9 @@
 {%- endcomment -%}
 <style>
 .pf, .pf * { box-sizing: border-box; }
-.pf { height: 100%; display: flex; flex-direction: row; align-items: center; gap: 40px; color: #000; font-family: var(--framework-typeface, "Inter Variable"), Inter, system-ui, sans-serif; font-weight: 700; }
-.pf-card { width: 280px; height: 85%; flex: none; border: 4px solid #000; display: flex; flex-direction: column; }
-.pf-card-month { background: #000; color: #fff; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.pf { height: 100%; display: flex; flex-direction: row; align-items: center; gap: 40px; font-family: var(--framework-typeface, "Inter Variable"), Inter, system-ui, sans-serif; font-weight: 700; }
+.pf-card { width: 280px; height: 85%; flex: none; border: 4px solid currentColor; display: flex; flex-direction: column; }
+.pf-card-month { background: var(--framework-fill-strong, #000); color: var(--framework-stroke-contrast, #fff); height: 52px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .pf-card-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .pf-card-day { font-size: 10rem; font-weight: 900; line-height: .9; letter-spacing: -.04em; }
 .pf-card-weekday { font-size: 32px; font-weight: 700; line-height: 1.2; }
@@ -210,8 +214,20 @@
 .pf-name { font-size: 44px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
 .pf-label { font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .pf-count { font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: -.04em; white-space: nowrap; }
-.pf-rule { height: 3px; background: #000; margin: 8px 0 12px; }
+.pf-rule { height: 3px; background: currentColor; margin: 8px 0 12px; }
 .pf-next-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
 .pf-next-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
 .pf-next-meta { font-size: 17px; font-weight: 700; line-height: 1.3; }
+
+/* Narrow layouts, a portrait screen or a mashup cell: the full view stacks, and so do the half views' card and caption. */
+@container (max-width: 600px) {
+  .pf { flex-direction: column; width: 100%; gap: 20px; }
+  .pf-card { width: 260px; height: 300px; }
+  .pf-info { width: 100%; }
+}
+@container (max-width: 300px) {
+  .layout .grid.pf-top { grid-template-columns: 1fr; }
+  .layout .pf-top > .pf-cell { grid-column: auto; }
+  .layout .pf-count-row { flex-wrap: wrap; }
+}
 </style>
