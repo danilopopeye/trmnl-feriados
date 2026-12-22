@@ -9,7 +9,6 @@
       </div>
     </div>
     <div class="pf-info">
-      <div class="pf-eyebrow">{{ next_eyebrow }}</div>
       <div class="pf-name" data-clamp="1">{{ next_name }}</div>
       <div class="pf-label">{{ next_count_caption }}</div>
       <div class="pf-count">{{ next_count_value }}</div>
@@ -58,7 +57,7 @@
 {% endif %}
 
 <div class="title_bar">
-  <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg">
-  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <img class="image image-stroke" src="{{ calendar_icon }}">
+  <span class="title" data-clamp="1">{{ next_eyebrow | default: trmnl.plugin_settings.instance_name }}</span>
   <span class="instance">{{ today_label }}</span>
 </div>

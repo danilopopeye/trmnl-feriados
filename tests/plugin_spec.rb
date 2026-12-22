@@ -12,7 +12,7 @@ RSpec.describe 'Próximo Feriado' do
   let(:mocks) { { "#{API}*" => ->(request) { { json: fixture_for(request[:url]) } } } }
 
   # The values of the custom fields in src/settings.yml to test with.
-  let(:custom_fields) { { 'estado' => '', 'incluir_facultativos' => false, 'quantidade' => 4 } }
+  let(:custom_fields) { { 'estado' => '', 'incluir_facultativos' => false, 'quantidade' => 6 } }
 
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'

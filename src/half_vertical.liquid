@@ -15,7 +15,6 @@
       </div>
     </div>
     <div class="col--span-8 flex flex--col flex--left text--left gap--small">
-      <span class="label label--small">{{ next_eyebrow | upcase }}</span>
       <span class="title title--large text--bold" data-clamp="2">{{ next_name }}</span>
       <div class="flex flex--row gap--small flex--center-y">
         <span class="title title--small text--bold">{{ next_count_caption | upcase }}</span>
@@ -26,9 +25,15 @@
   <div class="bg--black h--[3px]"></div>
   <div class="flex flex--col flex--left text--left gap--medium">
     <div class="grid grid--cols-2 gap--small">
+      {%- comment -%} two columns of two fit here; the full view takes the whole setting {%- endcomment -%}
+      {%- if quantidade > 4 -%}
+        {%- assign column_max = 4 -%}
+      {%- else -%}
+        {%- assign column_max = quantidade -%}
+      {%- endif -%}
       {%- assign shown = 0 -%}
       {% for h in sorted %}
-        {% if h.date > next_date_iso and shown < quantidade %}
+        {% if h.date > next_date_iso and shown < column_max %}
           {%- assign best = all | where: 'date', h.date | where: 'type', 'Feriado Nacional' | first -%}
           {%- unless best -%}{%- assign best = all | where: 'date', h.date | where: 'type', 'Feriado Estadual' | first -%}{%- endunless -%}
           {%- unless best -%}{%- assign best = all | where: 'date', h.date | where: 'type', 'Ponto Facultativo' | first -%}{%- endunless -%}
@@ -68,7 +73,7 @@
 {% endif %}
 
 <div class="title_bar">
-  <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg">
-  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <img class="image image-stroke" src="{{ calendar_icon }}">
+  <span class="title" data-clamp="1">{{ next_eyebrow | default: trmnl.plugin_settings.instance_name }}</span>
   <span class="instance">{{ today_label }}</span>
 </div>

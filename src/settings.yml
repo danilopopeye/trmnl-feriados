@@ -64,10 +64,10 @@ custom_fields:
   - keyname: quantidade
     field_type: number
     name: Quantos feriados listar depois do próximo?
-    description: Entre 1 e 4, em duas colunas.
+    description: Entre 1 e 6, em duas colunas.
     min: 1
-    max: 4
-    default: 4
+    max: 6
+    default: 6
   - keyname: about
     field_type: author_bio
     name: Sobre o plugin

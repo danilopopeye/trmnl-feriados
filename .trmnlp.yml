@@ -5,7 +5,7 @@ watch:
 custom_fields:
   estado: sp
   incluir_facultativos: 'true'
-  quantidade: '4'
+  quantidade: '6'
 ignored_lint_rules:
 - no_style_restyling_framework
 time_zone: America/Sao_Paulo

@@ -8,17 +8,19 @@
   strongest type: national, then state, then optional. Past the last holiday of the
   year, New Year's Day comes next.
 {%- endcomment -%}
+{%- comment -%} the title bar icon, a calendar with a marked day, embedded so the device needs no network {%- endcomment -%}
+{%- assign calendar_icon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMTgiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHBhdGggZD0iTTMgMTBoMTgiLz48cGF0aCBkPSJNOCAzdjRNMTYgM3Y0Ii8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIGZpbGw9IiMwMDAiIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==' -%}
 {%- assign values = trmnl.plugin_settings.custom_fields_values -%}
 {%- assign uf = values.estado | default: '' | upcase -%}
 {%- assign show_optional = false -%}
 {%- if values.incluir_facultativos == true or values.incluir_facultativos == 'true' -%}
   {%- assign show_optional = true -%}
 {%- endif -%}
-{%- assign quantidade = values.quantidade | default: 4 | plus: 0 -%}
+{%- assign quantidade = values.quantidade | default: 6 | plus: 0 -%}
 {%- if quantidade < 1 -%}
   {%- assign quantidade = 1 -%}
-{%- elsif quantidade > 4 -%}
-  {%- assign quantidade = 4 -%}
+{%- elsif quantidade > 6 -%}
+  {%- assign quantidade = 6 -%}
 {%- endif -%}
 
 {%- assign weekday_names = 'domingo,segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado' | split: ',' -%}

@@ -19,7 +19,7 @@ O que o Liquid cuida para você:
 |---|---|---|---|
 | `estado` | select (27 UFs) | Somente nacionais | Acrescenta os feriados estaduais da UF escolhida |
 | `incluir_facultativos` | boolean | desligado | Inclui pontos facultativos (Carnaval, Corpus Christi, Dia do Servidor Público...) |
-| `quantidade` | number (1 a 4) | 4 | Quantos feriados listar depois do próximo, em duas colunas |
+| `quantidade` | number (1 a 6) | 6 | Quantos feriados listar depois do próximo, em duas colunas (até 4 no half_vertical) |
 
 ## Views
 
