@@ -47,7 +47,7 @@ Os testes e os snapshots rodam na imagem `trmnl/trmnlp`, que já tem tudo:
 docker run --rm -v "$PWD":/plugin trmnl/trmnlp test --report report
 ```
 
-`trmnlp push` publica no TRMNL (o primeiro push grava o `id` em `src/settings.yml`); o workflow em `.github/workflows/trmnl.yml` faz lint, teste e push a cada commit na `main`, com `TRMNL_API_KEY` nos secrets do repositório.
+`trmnlp push` publica no TRMNL (o primeiro push grava o `id` em `src/settings.yml`), mas este plugin não é publicado lá: não há conta, e o workflow em `.github/workflows/trmnl.yml` só faz lint e teste a cada commit na `main` e em cada PR.
 
 ## Estrutura
 
