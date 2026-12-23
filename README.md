@@ -41,13 +41,13 @@ bin/package      # os dois zips abaixo, depois do lint
 - `trmnl-feriados.zip` — os arquivos de `src/` soltos na raiz, o formato que o `trmnlp push` sobe e o trmnl.com importa;
 - `trmnl-feriados-terminus.zip` — `configuration.yml` + `template.html.liquid`, o formato que o [Terminus](https://github.com/usetrmnl/terminus) (o BYOS oficial em Ruby) importa. Lá o plugin é um template único, os campos vêm em `extension.values` e as respostas do poll em `source_1`, `source_2`...; o `shared.liquid` detecta `extension` e serve os dois mundos. O sanitizer do Terminus remove urls `data:`, então lá o ícone do calendário vira um `<svg>` inline.
 
-Os testes e os snapshots rodam na imagem `trmnl/trmnlp`, que já tem tudo:
+Os testes rodam na imagem `trmnl/trmnlp` (o CI usa a `v0.35.3`), que já tem tudo:
 
 ```sh
-docker run --rm -v "$PWD":/plugin trmnl/trmnlp test --report report
+docker run --rm -v "$PWD":/plugin trmnl/trmnlp:v0.35.3 test --report report
 ```
 
-`trmnlp push` publica no TRMNL (o primeiro push grava o `id` em `src/settings.yml`), mas este plugin não é publicado lá: não há conta, e o workflow em `.github/workflows/trmnl.yml` só faz lint e teste a cada commit na `main` e em cada PR.
+`trmnlp push` publicaria no TRMNL, mas este plugin não é publicado lá: não há conta. O workflow em `.github/workflows/ci.yml` faz lint, teste, empacota (`bin/package`) e roda o render check do Terminus (`bin/terminus_check.rb`) a cada commit na `main` e em cada PR; uma tag `vX.Y.Z` dispara o `release.yml`, que publica os dois zips como assets de uma release do GitHub, com as notas da seção correspondente do `CHANGELOG.md`.
 
 ## Estrutura
 
@@ -55,5 +55,8 @@ docker run --rm -v "$PWD":/plugin trmnl/trmnlp test --report report
 src/settings.yml      configuração do plugin, polling_url e campos
 src/shared.liquid     lógica compartilhada (ordena, deduplica, calcula dias) e o `<style>` do full view
 src/*.liquid          as quatro views
+bin/package           lint e os dois zips: `trmnl-feriados.zip` (trmnl.com) e `trmnl-feriados-terminus.zip` (Terminus)
+bin/terminus_export.rb  escreve o configuration.yml + template.html.liquid do zip do Terminus
+bin/terminus_check.rb  renderiza esse export com o renderer e o sanitizador do Terminus
 tests/                specs (trmnl.render) e fixtures reais da API
 ```

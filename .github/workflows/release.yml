@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+  id-token: write # OIDC identity for signing build provenance
+  attestations: write # persist the attestation on the repo
+
+jobs:
+  release:
+    name: Build and publish the plugin archives
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # trmnl_preview 0.35.3 needs Ruby 4.0 or newer
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "4.0"
+
+      - name: Install trmnlp
+        run: gem install trmnl_preview -v 0.35.3 --no-document
+
+      # The same gates as CI, so a tag never ships what CI would reject. The archives carry the tag as
+      # their version: trmnl-feriados-vX.Y.Z.zip and trmnl-feriados-vX.Y.Z-terminus.zip
+      - name: Package
+        run: bin/package "trmnl-feriados-${GITHUB_REF_NAME}"
+
+      - name: Test
+        run: >
+          docker run --rm -e CI=true -e GITHUB_STEP_SUMMARY=/summary.md
+          -v "$PWD":/plugin -v "$GITHUB_STEP_SUMMARY":/summary.md trmnl/trmnlp:v0.35.3
+          test --report report
+
+      - name: Install the renderer of Terminus
+        run: gem install superfluid sanitize timecop --no-document
+
+      - name: Terminus check
+        run: ruby bin/terminus_check.rb
+
+      # Release notes come straight from the curated CHANGELOG.md section, no third-party actions.
+      # The guard fails the release when the section is missing, so a tagged version without a
+      # changelog never ships with empty notes.
+      - name: Extract changelog section for this version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          awk -v ver="$version" '
+            /^## \[/ { if (flag) exit }
+            $0 ~ "^## \\[" ver "\\]" { flag=1; next }
+            flag { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || {
+            echo "CHANGELOG.md has no section for [${version}]" >&2
+            exit 1
+          }
+
+      # Keep the build output out of the release: only the archive trmnl.com takes, and the
+      # archive Terminus imports, become downloadable assets
+      - name: Collect release assets
+        run: |
+          mkdir -p release
+          mv trmnl-feriados-"${GITHUB_REF_NAME}"*.zip release/
+
+      # Sign a SLSA provenance statement for each archive so anyone can verify it was built by
+      # this workflow:
+      #   gh attestation verify <zip> --repo danilopopeye/trmnl-feriados
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*.zip
+
+      - name: Create release and upload archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "${{ github.ref_name }}" \
+            --notes-file release-notes.md \
+            release/*.zip

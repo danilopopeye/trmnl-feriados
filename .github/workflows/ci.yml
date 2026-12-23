@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, test, package and Terminus check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # trmnl_preview 0.35.3 needs Ruby 4.0 or newer
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "4.0"
+
+      - name: Install trmnlp
+        run: gem install trmnl_preview -v 0.35.3 --no-document
+
+      # Lints the markup and writes both archives: the one trmnl.com imports and the one Terminus imports
+      - name: Package
+        run: bin/package
+
+      # The publishable recipe checks of trmnlp, run in the release's own image: every view on every device,
+      # in both orientations and in dark mode. The release is pinned to keep the runs repeatable.
+      - name: Test
+        run: >
+          docker run --rm -e CI=true -e GITHUB_STEP_SUMMARY=/summary.md
+          -v "$PWD":/plugin -v "$GITHUB_STEP_SUMMARY":/summary.md trmnl/trmnlp:v0.35.3
+          test --report report
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: trmnlp-report
+          path: report
+          if-no-files-found: ignore
+
+      - name: Install the renderer of Terminus
+        run: gem install superfluid sanitize timecop --no-document
+
+      # Renders the Terminus export with the renderer and the sanitizer of Terminus, fed by the fixtures
+      # of the tests: catches what the stock Liquid of trmnlp cannot, a filter that only fails on Terminus
+      - name: Terminus check
+        run: ruby bin/terminus_check.rb
