@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#
+# Runs the plugin's test suite in the trmnl/trmnlp image, which has the Firefox and
+# libfaketime that trmnlp test needs and this machine may not. Starts Docker, so it is
+# yours to run, not the agent's: the image is pulled once and then kept.
+#
+# Usage: bin/test [trmnlp test flags]   (default: --report report)
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+docker run --rm -v "$PWD":/plugin trmnl/trmnlp test "${@:---report report}"

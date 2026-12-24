@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Packages the plugin twice, after a lint pass:
+# Packages the plugin twice, after bin/check (lint and theme-check):
 #
 #   trmnl-feriados.zip          the files of src/ at the root of the zip, the archive
 #                               `trmnlp push` uploads and trmnl.com imports
@@ -17,7 +17,7 @@ NAME="${1:-trmnl-feriados}"
 ZIP="$PWD/$NAME.zip"
 TERMINUS_ZIP="$PWD/$NAME-terminus.zip"
 
-TRMNLP_NO_UPDATE_NOTIFIER=1 trmnlp lint --quiet
+bin/check
 
 rm -f "$ZIP" "$TERMINUS_ZIP"
 (cd src && zip --quiet --no-dir-entries -X "$ZIP" -- *)

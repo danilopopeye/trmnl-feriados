@@ -25,7 +25,12 @@ jobs:
       - name: Install trmnlp
         run: gem install trmnl_preview -v 0.35.3 --no-document
 
-      # Lints the markup and writes both archives: the one trmnl.com imports and the one Terminus imports
+      # theme-check parses the Liquid in strict mode, which trmnlp lint does not
+      - name: Install theme-check
+        run: gem install theme-check --no-document
+
+      # Lints (trmnlp lint and theme-check), checks the Terminus export and writes both archives:
+      # the one trmnl.com imports and the one Terminus imports
       - name: Package
         run: bin/package
 

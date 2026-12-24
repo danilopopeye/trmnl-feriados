@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Local guardrails: `bin/check` (trmnlp lint, theme-check in strict mode and a check of the Terminus export) runs from a pre-commit hook and before `bin/package` writes the archives, and `bin/render` shows a view as text without a browser
+- Notes on the Liquid pitfalls and on the Terminus import under `docs/`
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

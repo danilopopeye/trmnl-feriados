@@ -1,0 +1,86 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Renders the plugin's Liquid to text without a browser: the view with fixture data
+# under a frozen clock, the way trmnl's renderer parses it (shared + view as one
+# template). Prints what each view would show, so markup logic can be checked before
+# the screenshot suite (which needs Firefox) and without reading the CSS.
+#
+# Usage: bin/render [options]
+#   --view full|half_horizontal|half_vertical|quadrant|all   (default: all)
+#   --now 2026-12-22T12:00:00Z                                 (default: 2026-12-22T12:00:00Z)
+#   --fixture nacionais|sp|rj|none                            (default: nacionais)
+#   --shape idx|data|terminus                                 (default: idx)
+#   --uf sp  --opt  --qty 6                                    field values
+#
+# Shapes: idx is TRMNL with one url per line (IDX_0/IDX_1), data is a server that polls
+# the first line only, terminus renders the template bin/terminus_export.rb writes.
+
+require "json"
+require "optparse"
+require "tmpdir"
+
+options = { view: "all", now: "2026-12-22T12:00:00Z", fixture: "nacionais", shape: "idx",
+            uf: "", opt: false, qty: 6 }
+OptionParser.new do |parser|
+  parser.banner = "Usage: bin/render [options]"
+  parser.on("--view VIEW") { options[:view] = it }
+  parser.on("--now TIME") { options[:now] = it }
+  parser.on("--fixture PREFIX") { options[:fixture] = it }
+  parser.on("--shape SHAPE") { options[:shape] = it }
+  parser.on("--uf UF") { options[:uf] = it }
+  parser.on("--opt") { options[:opt] = true }
+  parser.on("--qty N") { options[:qty] = it }
+end.parse!
+
+root = File.expand_path("..", __dir__)
+src = File.join(root, "src")
+
+require "trmnlp"
+require "trmnl/liquid"
+NOW = Time.utc(*options[:now].split(/[-T:Z]/).map(&:to_i))
+module FrozenNow
+  def now(...) = NOW
+end
+Time.singleton_class.prepend(FrozenNow)
+ENVIRONMENT = TRMNL::Liquid.new { |it| }
+
+fixture = ->(year) do
+  path = File.join(root, "tests", "fixtures", "#{options[:fixture]}-#{year}.json")
+  options[:fixture] == "none" ? nil : JSON.parse(File.read(path))
+end
+fields = { "estado" => options[:uf], "incluir_facultativos" => options[:opt], "quantidade" => options[:qty] }
+trmnl = {
+  "system" => { "timestamp_utc" => NOW.to_i },
+  "user" => { "utc_offset" => -10_800, "time_zone_iana" => "America/Sao_Paulo" },
+  "plugin_settings" => { "instance_name" => "Próximo Feriado", "custom_fields_values" => fields }
+}
+
+views = options[:view] == "all" ? %w[full half_horizontal half_vertical quadrant] : [options[:view]]
+views.each do |view|
+  case options[:shape]
+    when "idx"
+      source = File.read(File.join(src, "shared.liquid")) + File.read(File.join(src, "#{view}.liquid"))
+      context = { "IDX_0" => { "data" => fixture.call(2026) }, "IDX_1" => { "data" => fixture.call(2027) }, "trmnl" => trmnl }
+    when "data"
+      source = File.read(File.join(src, "shared.liquid")) + File.read(File.join(src, "#{view}.liquid"))
+      context = { "data" => fixture.call(2026), "trmnl" => trmnl }
+    when "terminus"
+      Dir.mktmpdir do |dir|
+        system(File.join(root, "bin", "terminus_export.rb"), dir, exception: true)
+        source = File.read(File.join(dir, "template.html.liquid"))
+      end
+      context = { "extension" => { "label" => "Próximo Feriado", "fields" => [], "values" => fields, "data" => {},
+                                   "css_classes" => "screen screen--1bit" },
+                  "source_1" => fixture.call(2026), "source_2" => fixture.call(2027) }
+  end
+
+  html = Liquid::Template.parse(source, environment: ENVIRONMENT).render(context)
+  text = lambda do |markup|
+    markup.gsub(/<style\b.*?<\/style>/m, "").gsub(/<[^>]+>/, " ").split.join(" ")
+  end
+  body, bar = html.split(/<div class="title_bar">/, 2)
+
+  puts "[#{view}] #{text.call(body)}"
+  puts "       bar: #{text.call(bar)}" if bar
+end

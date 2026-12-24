@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#
+# Points git at the hooks kept in the repo (.githooks). Run once per clone.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+git config core.hooksPath .githooks
+echo "hooks: $(git config core.hooksPath)/pre-commit runs bin/check before each commit"

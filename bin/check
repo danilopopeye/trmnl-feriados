@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# Runs every check that needs no browser. The pre-commit hook and the CI lint job run
+# this, so a commit that breaks one of them never leaves the machine.
+#
+#   trmnlp lint            TRMNL's rules for the markup and settings
+#   theme-check            Liquid parsed in strict mode (filters inside conditions and
+#                           lookups are errors) and unused assigns
+#   check_terminus_export  the Terminus archive still carries what it rewrites
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+TRMNLP_NO_UPDATE_NOTIFIER=1 trmnlp lint --quiet
+
+if command -v theme-check >/dev/null 2>&1; then
+  # .theme-check/no_mock_tags.rb keeps theme-check from registering Shopify theme tags
+  # through Liquid's deprecated Template.register_tag.
+  RUBYOPT="-r./.theme-check/no_mock_tags.rb ${RUBYOPT:-}" theme-check
+else
+  echo "theme-check is missing: gem install theme-check" >&2
+  exit 1
+fi
+
+ruby bin/check_terminus_export.rb

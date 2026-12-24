@@ -30,24 +30,29 @@ O que o Liquid cuida para você:
 ## Desenvolvimento
 
 ```sh
-trmnlp serve     # preview em http://localhost:4567 (valores locais em .trmnlp.yml)
-trmnlp lint      # regras do design system
-trmnlp test      # specs em tests/ (precisa de Firefox + libfaketime, ou a imagem Docker)
-bin/package      # os dois zips abaixo, depois do lint
+trmnlp serve       # preview em http://localhost:4567 (valores locais em .trmnlp.yml)
+bin/check          # tudo que não precisa de browser: trmnlp lint, theme-check, export do Terminus
+bin/render         # renderiza uma view só em texto, com fixture e relógio congelados (veja --help)
+bin/install-hooks  # ativa o pre-commit que roda bin/check (uma vez por clone)
+bin/test           # a suíte completa na imagem Docker -- abre o Docker, então é pra você rodar
+bin/package        # roda o bin/check e grava os dois zips abaixo
+bin/terminus_check.rb  # render check com o renderer e o sanitizer do Terminus (o CI roda; precisa das gems superfluid, sanitize e timecop)
 ```
+
+O `bin/check` exige o `theme-check` (`gem install theme-check`), o linter de Liquid da Shopify. Ele parseia em modo estrito, então barra o que o `trmnlp lint` aceita: filtro dentro de condição `if`/`unless`/`elsif` ou dentro de `[...]`, que o parser padrão descarta em silêncio.
 
 `bin/package` grava na raiz:
 
 - `trmnl-feriados.zip` — os arquivos de `src/` soltos na raiz, o formato que o `trmnlp push` sobe e o trmnl.com importa;
 - `trmnl-feriados-terminus.zip` — `configuration.yml` + `template.html.liquid`, o formato que o [Terminus](https://github.com/usetrmnl/terminus) (o BYOS oficial em Ruby) importa. Lá o plugin é um template único, os campos vêm em `extension.values` e as respostas do poll em `source_1`, `source_2`...; o `shared.liquid` detecta `extension` e serve os dois mundos. O sanitizer do Terminus remove urls `data:`, então lá o ícone do calendário vira um `<svg>` inline.
 
-Os testes rodam na imagem `trmnl/trmnlp` (o CI usa a `v0.35.3`), que já tem tudo:
+Os testes rodam na imagem `trmnl/trmnlp` (o CI usa a `v0.35.3`), que já tem tudo; é o que `bin/test` faz:
 
 ```sh
 docker run --rm -v "$PWD":/plugin trmnl/trmnlp:v0.35.3 test --report report
 ```
 
-`trmnlp push` publicaria no TRMNL, mas este plugin não é publicado lá: não há conta. O workflow em `.github/workflows/ci.yml` faz lint, teste, empacota (`bin/package`) e roda o render check do Terminus (`bin/terminus_check.rb`) a cada commit na `main` e em cada PR; uma tag `vX.Y.Z` dispara o `release.yml`, que publica os dois zips como assets de uma release do GitHub, com as notas da seção correspondente do `CHANGELOG.md`.
+`trmnlp push` publicaria no TRMNL, mas este plugin não é publicado lá: não há conta. O workflow em `.github/workflows/ci.yml` roda o `bin/check` (lint e theme-check, via `bin/package`), os testes e o render check do Terminus (`bin/terminus_check.rb`) a cada commit na `main` e em cada PR; uma tag `vX.Y.Z` dispara o `release.yml`, que publica os dois zips como assets de uma release do GitHub, com as notas da seção correspondente do `CHANGELOG.md`.
 
 ## Estrutura
 

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#
+# Runs bin/check before every commit. Activate once with bin/install-hooks.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+bin/check

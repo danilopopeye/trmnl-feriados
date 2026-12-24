@@ -1,0 +1,14 @@
+# theme-check parses src/ in strict mode, so it also rejects what trmnlp lint accepts:
+# a filter inside an if/unless/elsif condition or inside a [...] lookup, both dropped
+# by the lenient parser in silence. The theme-specific checks stay off.
+root: .
+extends: :nothing
+SyntaxError:
+  enabled: true
+UnknownFilter:
+  enabled: false
+# shared.liquid computes variables that the views use, which a per-file check cannot see.
+UnusedAssign:
+  enabled: true
+  ignore:
+    - src/shared.liquid

@@ -1,3 +1,4 @@
+#!/usr/bin/env ruby
 # frozen_string_literal: true
 
 # Writes the Terminus (the Ruby BYOS, github.com/usetrmnl/terminus) import format for
